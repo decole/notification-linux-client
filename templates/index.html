@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linux Notification Client</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Linux Mint Notification Service</p>
+        <h1>Notification Client Control Panel</h1>
+        <p class="lede">
+          Service polls your notification server, shows desktop alerts through <code>notify-send</code>,
+          and can trigger a custom command for any selected topic.
+        </p>
+      </div>
+      <div class="status-card">
+        <h2>Service State</h2>
+        <p><strong>Status:</strong> {{ state.last_status }}</p>
+        <p><strong>Last poll:</strong> {{ state.last_poll_at or 'Not yet' }}</p>
+        <p><strong>Error:</strong> {{ state.last_error or 'No errors' }}</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <form method="post" action="{{ url_for('save_config') }}" class="config-form">
+        <div class="grid">
+          <label>
+            <span>Server URL</span>
+            <input type="url" name="server_url" value="{{ config.server_url }}" required>
+          </label>
+          <label>
+            <span>JWT Token</span>
+            <input type="text" name="jwt_token" value="{{ config.jwt_token }}">
+          </label>
+          <label>
+            <span>Poll Interval (seconds)</span>
+            <input type="number" min="2" name="poll_interval_seconds" value="{{ config.poll_interval_seconds }}" required>
+          </label>
+          <label>
+            <span>Notification Title Prefix</span>
+            <input type="text" name="notify_title_prefix" value="{{ config.notify_title_prefix }}" required>
+          </label>
+          <label>
+            <span>Notification Command</span>
+            <input type="text" name="default_notification_command" value="{{ config.default_notification_command }}" required>
+          </label>
+        </div>
+
+        <label class="topics-box">
+          <span>Tracked Topics</span>
+          <textarea name="topics" rows="8">{% for topic in all_topics %}{{ topic }}
+{% endfor %}</textarea>
+          <small>One topic per line. Use <code>general</code> for the common endpoint <code>/api/messages</code>.</small>
+        </label>
+
+        <div class="topic-table-wrapper">
+          <table class="topic-table">
+            <thead>
+              <tr>
+                <th>Topic</th>
+                <th>Enabled</th>
+                <th>Command on New Message</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for topic in all_topics %}
+              {% set topic_config = config.topics.get(topic) %}
+              <tr>
+                <td><code>{{ topic }}</code></td>
+                <td>
+                  <input type="checkbox" name="enabled::{{ topic }}" {% if topic_config and topic_config.enabled %}checked{% endif %}>
+                </td>
+                <td>
+                  <input
+                    type="text"
+                    name="command::{{ topic }}"
+                    value="{{ topic_config.command if topic_config else '' }}"
+                    placeholder="Example: mpg123 /opt/sounds/fire-alarm.mp3"
+                  >
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="actions">
+          <button type="submit">Save Configuration</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel actions-panel">
+      <form method="post" action="{{ url_for('refresh_topics') }}">
+        <button type="submit" class="secondary">Refresh Topics From Server</button>
+      </form>
+      <form method="post" action="{{ url_for('restart_service') }}">
+        <button type="submit" class="danger">Restart Service</button>
+      </form>
+    </section>
+
+    <section class="panel help-panel">
+      <h2>Command Variables</h2>
+      <p>Your topic command receives the message in environment variables:</p>
+      <p><code>NOTIFY_TOPIC</code>, <code>NOTIFY_MESSAGE_ID</code>, <code>NOTIFY_MESSAGE_CONTENT</code>, <code>NOTIFY_MESSAGE_CREATED_AT</code>, <code>NOTIFY_MESSAGE_SENDER_ID</code></p>
+      <p>Example for fire alarm:</p>
+      <pre><code>mpg123 /opt/sounds/fire-alarm.mp3</code></pre>
+    </section>
+  </main>
+</body>
+</html>

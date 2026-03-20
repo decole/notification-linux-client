@@ -1,0 +1,16 @@
+[Unit]
+Description=Linux Notification Client
+After=network-online.target graphical-session.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/linux-notification-client
+ExecStart=%h/linux-notification-client/.venv/bin/python %h/linux-notification-client/main.py
+Restart=always
+RestartSec=5
+Environment=APP_HOST=127.0.0.1
+Environment=APP_PORT=5000
+
+[Install]
+WantedBy=default.target
