@@ -1,0 +1,25 @@
+{
+  "server_url": "http://localhost:8080",
+  "jwt_token": "fd99efa6e6b6a2169835f94545089a2b4171346543815ef0505dc18796f47916",
+  "poll_interval_seconds": 10,
+  "notify_title_prefix": "Notification",
+  "default_notification_command": "notify-send",
+  "topics": {
+    "alpha": {
+      "enabled": false,
+      "command": ""
+    },
+    "beta": {
+      "enabled": false,
+      "command": ""
+    },
+    "default": {
+      "enabled": false,
+      "command": ""
+    },
+    "general": {
+      "enabled": true,
+      "command": "mpg123 /home/decole/Музыка/ring/alarm-00x-skirmish.mp3"
+    }
+  }
+}

@@ -33,6 +33,43 @@ Open:
 http://127.0.0.1:5000
 ```
 
+## Development Run
+
+Run without installing as a service:
+
+```bash
+cd ./linux-notification-client
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python3 main.py
+```
+
+Useful notes during development:
+
+- web UI is available at `http://127.0.0.1:5000`
+- configuration is stored in `config.json` in the project root
+- stop the app with `Ctrl+C`
+- after code changes, just run `python3 main.py` again
+
+If you want to use another host or port:
+
+```bash
+APP_HOST=127.0.0.1 APP_PORT=5050 python3 main.py
+```
+
+Quick manual notification check:
+
+```bash
+notify-send "Reminder" "Time to take a break!"
+```
+
+Quick test run during development:
+
+```bash
+./.venv/bin/python -m unittest discover -s tests -v
+```
+
 ## Quick systemd install
 
 ```bash
