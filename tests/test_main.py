@@ -7,6 +7,16 @@ from main import AppConfig, ConfigStore, NotificationClient, TopicConfig, create
 
 
 class ConfigStoreTests(unittest.TestCase):
+    def test_missing_file_is_created_automatically(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            config_path = Path(temp_dir) / "nested" / "config.json"
+
+            store = ConfigStore(config_path)
+
+            self.assertTrue(config_path.exists())
+            loaded = store.load()
+            self.assertEqual(loaded.server_url, "http://localhost:8080")
+
     def test_load_normalizes_values(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             config_path = Path(temp_dir) / "config.json"

@@ -38,10 +38,20 @@ class ConfigStore:
     def __init__(self, path: Path) -> None:
         self.path = path
         self.lock = threading.Lock()
-        if not self.path.exists():
-            self.save(AppConfig())
+        self._ensure_exists()
+
+    def _ensure_exists(self) -> None:
+        with self.lock:
+            if self.path.exists():
+                return
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            self.path.write_text(
+                json.dumps(asdict(AppConfig()), indent=2, ensure_ascii=False),
+                encoding="utf-8",
+            )
 
     def load(self) -> AppConfig:
+        self._ensure_exists()
         with self.lock:
             raw = json.loads(self.path.read_text(encoding="utf-8"))
 
@@ -67,6 +77,7 @@ class ConfigStore:
     def save(self, config: AppConfig) -> None:
         payload = asdict(config)
         with self.lock:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
             self.path.write_text(
                 json.dumps(payload, indent=2, ensure_ascii=False),
                 encoding="utf-8",

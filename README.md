@@ -84,6 +84,13 @@ This script:
 - installs `systemd --user` unit,
 - enables and starts the service.
 
+Important:
+
+- the script does not copy the project anywhere
+- the service runs directly from the current project directory
+- the generated `systemd` unit contains the absolute path to this project on disk
+- if you move the project folder later, rerun `./scripts/install_user_service.sh`
+
 ## Example Topic Commands
 
 Fire alarm:
